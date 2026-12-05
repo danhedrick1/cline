@@ -305,6 +305,11 @@ describe("State Keys Type Safety", () => {
 			}
 		})
 
+		it("defaults a new profile to the xAI provider", () => {
+			expect(getDefaultValue("planModeApiProvider")).to.equal("xai")
+			expect(getDefaultValue("actModeApiProvider")).to.equal("xai")
+		})
+
 		it("should return undefined for keys without defaults", () => {
 			// Keys with `undefined` as default should return undefined
 			const keysWithUndefinedDefaults = GlobalStateAndSettingKeys.filter((key) => {

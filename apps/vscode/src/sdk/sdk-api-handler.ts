@@ -9,6 +9,7 @@
 
 import { CORE_BUILD_VERSION, SessionSource } from "@cline/core"
 import { type ApiHandler, createHandler, type ProviderConfig, resolveProviderRequestHeaders } from "@cline/llms"
+import { FORK_DEFAULT_PROVIDER_ID } from "@cline/shared"
 import type { ApiConfiguration } from "@shared/api"
 import { ClineClient } from "@shared/cline"
 import { Logger } from "@shared/services/Logger"
@@ -118,7 +119,8 @@ export function buildSdkProviderConfig(
 	mode: Mode,
 	options?: BuildApiHandlerOptions,
 ): ProviderConfig {
-	const providerId = (mode === "plan" ? configuration.planModeApiProvider : configuration.actModeApiProvider) ?? "cline"
+	const providerId =
+		(mode === "plan" ? configuration.planModeApiProvider : configuration.actModeApiProvider) ?? FORK_DEFAULT_PROVIDER_ID
 
 	const apiKey = resolveApiKey(providerId, configuration)
 	const modelId = resolveModelId(providerId, mode, configuration)

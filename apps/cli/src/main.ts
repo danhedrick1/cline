@@ -3,7 +3,12 @@ import { homedir } from "node:os";
 import { basename } from "node:path";
 import type { ToolPolicy } from "@cline/core";
 
-import { CLINE_DEFAULT_MODEL_ID, registerDisposable } from "@cline/shared";
+import {
+	CLINE_DEFAULT_MODEL_ID,
+	FORK_DEFAULT_MODEL_ID,
+	FORK_DEFAULT_PROVIDER_ID,
+	registerDisposable,
+} from "@cline/shared";
 import type { Command } from "commander";
 import { createDashboardCommand } from "./commands/dashboard-command";
 import { registerHistoryCommand } from "./commands/history-command";
@@ -949,7 +954,9 @@ export async function runCli(): Promise<void> {
 				isClinePassEnabled: true,
 			});
 		const provider = normalizeProviderId(
-			args.provider?.trim() || lastUsedProviderSettings?.provider || "cline",
+			args.provider?.trim() ||
+				lastUsedProviderSettings?.provider ||
+				FORK_DEFAULT_PROVIDER_ID,
 		);
 		let selectedProviderSettings =
 			providerSettingsManager.getProviderSettings(provider);
@@ -1007,6 +1014,10 @@ export async function runCli(): Promise<void> {
 
 		let knownModels: Config["knownModels"];
 		let providerDefaultModelId: string | undefined;
+		const forkDefaultApplies =
+			provider === FORK_DEFAULT_PROVIDER_ID &&
+			!args.model &&
+			!selectedProviderSettings?.model;
 		try {
 			const persistedProviderConfig = providerSettingsManager.getProviderConfig(
 				provider,
@@ -1027,8 +1038,9 @@ export async function runCli(): Promise<void> {
 				persistedProviderConfig,
 			);
 			knownModels = resolvedProviderConfig?.knownModels;
-			// Only the Cline provider declares a curated default (the first
-			// recommended model). Other manifests may expose a placeholder like
+			// The Cline provider declares a curated default (the first
+			// recommended model). This fork also pins a fresh xAI session to
+			// grok-4.7. Other manifests may expose a placeholder like
 			// "default", so they keep falling back to the first catalog entry.
 			if (provider === "cline") {
 				providerDefaultModelId = resolvedProviderConfig?.modelId || undefined;
@@ -1038,12 +1050,21 @@ export async function runCli(): Promise<void> {
 						(await coreServer.resolveClineDefaultModelId()) ||
 						providerDefaultModelId;
 				}
+			} else if (forkDefaultApplies) {
+				const manifestDefault = resolvedProviderConfig?.modelId?.trim();
+				providerDefaultModelId =
+					manifestDefault && manifestDefault !== "default"
+						? manifestDefault
+						: FORK_DEFAULT_MODEL_ID;
 			}
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			writeln(
 				`${c.dim}[model-catalog] catalog resolution failed (${message})${c.reset}`,
 			);
+		}
+		if (forkDefaultApplies && !providerDefaultModelId) {
+			providerDefaultModelId = FORK_DEFAULT_MODEL_ID;
 		}
 		const knownModelIds = knownModels
 			? Object.keys(filterChatModels(knownModels))

@@ -956,7 +956,7 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(llmMocks.resolveProviderConfig).toHaveBeenCalledWith(
-			"cline",
+			"xai",
 			{
 				loadLatestOnInit: true,
 				loadPrivateOnAuth: true,
@@ -966,6 +966,8 @@ describe("runCli lightweight command dispatch", () => {
 		);
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledWith(
 			expect.objectContaining({
+				providerId: "xai",
+				modelId: "grok-4.7",
 				knownModels: expect.objectContaining({
 					"live-only-model": expect.objectContaining({
 						name: "Live Only Model",
@@ -985,7 +987,7 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(llmMocks.resolveProviderConfig).toHaveBeenCalledWith(
-			"cline",
+			"xai",
 			{
 				loadLatestOnInit: true,
 				loadPrivateOnAuth: true,
@@ -995,7 +997,10 @@ describe("runCli lightweight command dispatch", () => {
 		);
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledTimes(1);
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledWith(
-			expect.any(Object),
+			expect.objectContaining({
+				providerId: "xai",
+				modelId: "grok-4.7",
+			}),
 			expect.anything(),
 			undefined,
 			expect.objectContaining({
@@ -1013,11 +1018,19 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(llmMocks.resolveProviderConfig).toHaveBeenCalledWith(
-			"cline",
+			"xai",
 			undefined,
 			undefined,
 		);
 		expect(runtimeMocks.runAgent).toHaveBeenCalledTimes(1);
+		expect(runtimeMocks.runAgent).toHaveBeenCalledWith(
+			"say hello",
+			expect.objectContaining({
+				providerId: "xai",
+				modelId: "grok-4.7",
+			}),
+			expect.anything(),
+		);
 		expect(runtimeMocks.runInteractive).not.toHaveBeenCalled();
 	});
 

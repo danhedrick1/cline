@@ -136,6 +136,23 @@ describe("buildConnectorStartRequest", () => {
 		expect(request.model).toBe("cline-pass/glm-5.2");
 	});
 
+	it("starts a fresh connector session on xAI grok-4.7", async () => {
+		mockGetLastUsedProviderSettings.mockReturnValue(undefined);
+		mockGetProviderSettings.mockReturnValue(undefined);
+		mockGetProviderCollection.mockReturnValue(undefined);
+		mockResolveSystemPrompt.mockResolvedValue("system");
+
+		const request = await buildConnectorStartRequest({
+			options: { cwd: "/tmp/work", mode: "act", enableTools: false },
+			io: { writeln: vi.fn(), writeErr: vi.fn() },
+			loggerConfig: { enabled: false, level: "info", destination: "stdout" },
+			systemRules: "Rules",
+		});
+
+		expect(request.provider).toBe("xai");
+		expect(request.model).toBe("grok-4.7");
+	});
+
 	it("falls back to the provider's declared default, skipping the placeholder", async () => {
 		const build = (defaultModelId: string) => {
 			mockGetLastUsedProviderSettings.mockReturnValue({ provider: "deepseek" });

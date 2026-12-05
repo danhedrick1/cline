@@ -1,4 +1,4 @@
-import type { ModelModalities, ModelOperation, ModelOperationMode } from "@cline/shared"
+import { FORK_DEFAULT_PROVIDER_ID, type ModelModalities, type ModelOperation, type ModelOperationMode } from "@cline/shared"
 import { ApiFormat } from "./proto/cline/models"
 import type { ApiHandlerSettings } from "./storage/state-keys"
 
@@ -54,7 +54,7 @@ export type ApiProvider =
 	| "chutes"
 	| "aiand"
 
-export const DEFAULT_API_PROVIDER = "openrouter" as ApiProvider
+export const DEFAULT_API_PROVIDER = FORK_DEFAULT_PROVIDER_ID as ApiProvider
 
 export interface ApiHandlerOptions extends Partial<ApiHandlerSettings> {
 	ulid?: string // Used to identify the task in API requests

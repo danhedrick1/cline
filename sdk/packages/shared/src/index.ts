@@ -360,6 +360,8 @@ export {
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
 	CLINE_DEFAULT_MODEL_ID,
+	FORK_DEFAULT_MODEL_ID,
+	FORK_DEFAULT_PROVIDER_ID,
 } from "./providers/defaults";
 export { isClineProvider } from "./providers/utils";
 export {

@@ -1,7 +1,8 @@
-import type {
-	ChatModelModalities,
-	ModelModality,
-	ModelOperation,
+import {
+	type ChatModelModalities,
+	FORK_DEFAULT_PROVIDER_ID,
+	type ModelModality,
+	type ModelOperation,
 } from "@cline/shared";
 import { isChatProviderModel } from "../../../utils/chat-models";
 import type {
@@ -65,6 +66,12 @@ export interface ClinePassSubscriptionOption {
 }
 
 export const MAIN_MENU: MenuOption[] = [
+	{
+		label: "Use xAI (Grok)",
+		value: FORK_DEFAULT_PROVIDER_ID,
+		detail: "API key from console.x.ai, model grok-4.7",
+		icon: "x",
+	},
 	{
 		label: "Sign in with Cline",
 		value: "cline",

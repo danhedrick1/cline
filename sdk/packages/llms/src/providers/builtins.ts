@@ -1,6 +1,7 @@
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
 	CLINE_DEFAULT_MODEL_ID,
+	FORK_DEFAULT_MODEL_ID,
 	type GatewayModelDefinition,
 	type GatewayModelOperationCapability,
 	type GatewayModelToolCapability,
@@ -746,8 +747,7 @@ const cline = createClineLikeSpec({
 	// A new user has no credits yet, so the offline default is the first free
 	// model. Core's resolveClineDefaultModelId prefers the live feed's first free.
 	defaultModelId:
-		GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ??
-		CLINE_DEFAULT_MODEL_ID,
+		GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ?? CLINE_DEFAULT_MODEL_ID,
 	defaults: {
 		options: {
 			onResponseError: async (response: Response) => {
@@ -840,7 +840,9 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		description: "Creator of Grok AI assistant",
 		family: "openai-compatible",
 		capabilities: ["reasoning"],
-		defaultModelId: "grok-4.20-0309-non-reasoning",
+		// Current coding model. The generated catalog already names grok-4.7;
+		// this override used to pin the March 2026 non-reasoning snapshot.
+		defaultModelId: FORK_DEFAULT_MODEL_ID,
 		apiKeyEnv: ["XAI_API_KEY"],
 		defaults: { baseUrl: "https://api.x.ai/v1" },
 	},

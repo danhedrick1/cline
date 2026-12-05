@@ -1,4 +1,5 @@
 import type { ProviderConfigFieldKey } from "@cline/core";
+import { FORK_DEFAULT_PROVIDER_ID } from "@cline/shared";
 import { useKeyboard } from "@opentui/react";
 import type { Dispatch, SetStateAction } from "react";
 import type { ClineModelPickerEntry } from "../../components/model-selector/cline-model-picker";
@@ -202,7 +203,9 @@ export function useOnboardingKeyboard(input: {
 			if (key.name === "return") {
 				const option = input.menuOptions[input.menuSelected];
 				if (!option) return;
-				if (isOnboardingOAuthProviderId(option.value)) {
+				if (option.value === FORK_DEFAULT_PROVIDER_ID) {
+					input.selectProvider(FORK_DEFAULT_PROVIDER_ID);
+				} else if (isOnboardingOAuthProviderId(option.value)) {
 					input.startOAuthFlow(option.value);
 				} else {
 					input.setStep("byo_provider");

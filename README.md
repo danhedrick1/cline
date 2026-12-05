@@ -1,3 +1,53 @@
+# Cline on Grok, a fork by Dan Hedrick
+
+This is a public fork of [cline/cline](https://github.com/cline/cline) (Apache-2.0). Dan Hedrick ([cdhq.dev](https://cdhq.dev)) runs it as the coding arm of a personal multi-agent setup: a coordinator assistant hands coding tasks to this agent, and the agent does that work on Grok.
+
+A new install uses the xAI provider (`https://api.x.ai/v1`, API key in `XAI_API_KEY`) and the model `grok-4.7`. xAI documents `grok-4.7` as its model for coding and agent work. It has a 500k context window, tool use, and reasoning. You can still select every other provider this repo already supports.
+
+## What changed from upstream
+
+- When no provider has been saved, the CLI, the VS Code extension, and scheduled runs use `xai`.
+- The xAI provider's default model is `grok-4.7`. Upstream pinned `grok-4.20-0309-non-reasoning` (March 2026, no reasoning).
+- The CLI onboarding menu lists "Use xAI (Grok)" first. Sign in with Cline, ClinePass, ChatGPT, and bring-your-own-provider stay on that menu.
+- This section, [docs/grok-demo.md](docs/grok-demo.md), and [scripts/grok-demo.sh](scripts/grok-demo.sh) are added by the fork. The upstream README follows below. The Apache-2.0 `LICENSE` file is unchanged.
+
+The system prompt, the tool list, and MCP support are still the upstream ones. A Grok-specific prompt and a coordinator handoff are not in this tree yet.
+
+## Quick start
+
+From this checkout, with [Bun](https://bun.sh) and an xAI API key from [console.x.ai](https://console.x.ai):
+
+```sh
+export XAI_API_KEY=...
+bun run cli
+```
+
+One task, in the CLI's default one-shot mode (tools are auto-approved, then the process exits):
+
+```sh
+bun run cli "Describe this repository in one paragraph"
+```
+
+Another provider, when you want one:
+
+```sh
+bun run cli -P anthropic -k "$ANTHROPIC_API_KEY" "Describe this repository in one paragraph"
+```
+
+In the VS Code extension, a new profile's provider is xAI. With no model saved, a session uses `grok-4.7`. Paste the API key into the xAI provider settings.
+
+The steps for a recorded coding demo, including the check that runs with no API key, are in [docs/grok-demo.md](docs/grok-demo.md).
+
+## Next
+
+These are the next pieces of work. None of them are implemented in this branch.
+
+1. A system prompt and short tool-use notes written for Grok 4.7. The agent still uses Cline's upstream prompt.
+2. A handoff so a coordinator agent can send a coding task here over MCP.
+3. A log of Grok tool-use and latency results, written so it can be shared with the Grok team as feedback.
+
+---
+
 <p align="center">
   <img src="assets/icons/icon.png" width="80" alt="Cline" />
 </p>

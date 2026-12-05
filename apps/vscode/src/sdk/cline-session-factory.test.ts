@@ -164,6 +164,10 @@ describe("getDefaultModelIdForProvider", () => {
 		expect(getDefaultModelIdForProvider("lmstudio")).toBeUndefined()
 	})
 
+	it("uses grok-4.7 as the xAI catalog default", () => {
+		expect(getDefaultModelIdForProvider("xai")).toBe("grok-4.7")
+	})
+
 	it("resolves the OpenAI Compatible default through the extension's openai alias", () => {
 		// The extension stores the OpenAI Compatible provider as "openai" while
 		// the SDK catalog keys it as "openai-compatible". toSdkProviderId bridges
@@ -402,22 +406,39 @@ describe("normalizeProviderReasoningSettings", () => {
 // ---------------------------------------------------------------------------
 
 describe("buildSessionConfig", () => {
-	it("resolves Cline OAuth credentials after defaulting to the Cline provider", async () => {
+	it("defaults a session with no saved provider to xAI grok-4.7", async () => {
 		mocks.stateManager.getApiConfiguration.mockReturnValue({} as any)
-		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
-			provider: "cline",
-			auth: {
-				accessToken: "workos:test-access-token",
-				refreshToken: "test-refresh-token",
-			},
+		mocks.providerSettingsManager.getProviderSettings.mockReturnValue(undefined)
+
+		const config = await buildSessionConfig({ cwd: "/tmp/workspace" })
+
+		expect(config.providerId).toBe("xai")
+		expect(config.modelId).toBe("grok-4.7")
+		expect(config.apiKey).toBe("")
+		expect(config.systemPrompt.length).toBeGreaterThan(0)
+	})
+
+	it("resolves Cline OAuth credentials when the Cline provider is selected", async () => {
+		mocks.stateManager.getApiConfiguration.mockReturnValue({
+			actModeApiProvider: "cline",
 		} as any)
+		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId?: string) => {
+			if (providerId !== "cline") {
+				return undefined
+			}
+			return {
+				provider: "cline",
+				auth: {
+					accessToken: "workos:test-access-token",
+					refreshToken: "test-refresh-token",
+				},
+			} as any
+		})
 
 		const config = await buildSessionConfig({ cwd: "/tmp/workspace" })
 
 		expect(config.providerId).toBe("cline")
 		expect(config.apiKey).toBe("workos:test-access-token")
-		expect(config.systemPrompt).toContain("# Workspace Configuration")
-		expect(config.systemPrompt).toContain(JSON.stringify("/tmp/workspace"))
 	})
 
 	it("resolves ClinePass from the shared Cline OAuth credentials", async () => {

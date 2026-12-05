@@ -6,7 +6,11 @@ import {
 	ProviderSettingsManager,
 	SqliteSessionStore,
 } from "@cline/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared";
+import {
+	CLINE_DEFAULT_MODEL_ID,
+	FORK_DEFAULT_MODEL_ID,
+	FORK_DEFAULT_PROVIDER_ID,
+} from "@cline/shared";
 import type { Thread } from "chat";
 import {
 	ensureOAuthProviderApiKey,
@@ -69,7 +73,7 @@ export async function buildConnectorStartRequest(input: {
 	const provider = normalizeProviderId(
 		input.options.provider?.trim() ||
 			lastUsedProviderSettings?.provider ||
-			"cline",
+			FORK_DEFAULT_PROVIDER_ID,
 	);
 	let selectedProviderSettings =
 		providerSettingsManager.getProviderSettings(provider);
@@ -120,6 +124,9 @@ export async function buildConnectorStartRequest(input: {
 			selectedProviderSettings?.model ||
 			input.defaultModel ||
 			usableProviderDefault ||
+			(provider === FORK_DEFAULT_PROVIDER_ID
+				? FORK_DEFAULT_MODEL_ID
+				: undefined) ||
 			CLINE_DEFAULT_MODEL_ID,
 		mode: input.options.mode,
 		apiKey,

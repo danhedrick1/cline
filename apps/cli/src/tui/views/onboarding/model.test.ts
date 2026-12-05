@@ -17,6 +17,14 @@ import {
 } from "./model";
 
 describe("onboarding model helpers", () => {
+	it("lists xAI first and still offers the other sign-in options", () => {
+		const options = getMainMenuOptions({ isClinePassEnabled: true });
+		expect(options[0]?.value).toBe("xai");
+		expect(options.map((option) => option.value)).toEqual(
+			expect.arrayContaining(["cline", "cline-pass", "openai-codex", "byo"]),
+		);
+	});
+
 	it("hides ClinePass from the main menu unless its feature flag is enabled", () => {
 		expect(
 			getMainMenuOptions().some((option) => option.value === "cline-pass"),
